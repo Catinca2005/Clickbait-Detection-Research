@@ -43,6 +43,24 @@
 
 \maketitle
 
+\begin{abstract}
+Fenomenul de \textit{clickbait} afectează calitatea ecosistemului informațional online prin utilizarea unor titluri senzaționaliste sau incomplete, menite să genereze trafic în detrimentul relevanței conținutului. Metodele existente de detectare automată analizează fie exclusiv trăsăturile stilistice ale titlului, fie similaritatea semantică globală dintre titlu și întregul corp al articolului tratat ca un bloc unitar. În această lucrare propun o abordare structurală bazată pe o metrică originală, \textbf{Indexul de Amânare a Informației (IDI)}, care evaluează cât de târziu primește cititorul răspunsul anunțat în titlu. Evaluarea experimentală pe $2.004$ articole reale din setul de date \textit{Webis-CBC-16} demonstrează prin testul statistic Wilcoxon ($p = 4.49 \times 10^{-4}$) și corelația Spearman ($r = -0.0283$) că IDI surprinde o dimensiune structurală ortogonală față de similaritatea globală. Adăugarea trăsăturilor IDI îmbunătățește clasificarea pe CPU față de abordarea globală ($F_1 = 0.3933$ cu \textit{Logistic Regression}, acuratețe $69.33\%$ cu \textit{Random Forest}), oferind o explicație clară asupra modului în care este structurat articolul.
+\end{abstract}
+
+\noindent\textbf{Clasificare ACM (CCS Concepts):}
+\begin{itemize}
+    \item \textit{Computing methodologies $\rightarrow$ Artificial intelligence $\rightarrow$ Natural language processing} (procesarea automată a limbajului natural pentru analiza relației dintre titlu și conținut).
+    \item \textit{Information systems $\rightarrow$ Information retrieval $\rightarrow$ Document representation} (segmentarea articolelor pe paragrafe și reprezentarea vectorială TF-IDF).
+    \item \textit{Computing methodologies $\rightarrow$ Machine learning $\rightarrow$ Machine learning approaches} (clasificare supervizată binară folosind modele liniare, ansambluri și nuclee RBF).
+\end{itemize}
+
+\noindent\textbf{Clasificare AMS (MSC 2020):}
+\begin{itemize}
+    \item \textbf{68T50} --- \textit{Natural language processing} (modelarea semantică și lexicală a textelor jurnalistice).
+    \item \textbf{68T05} --- \textit{Learning and adaptive systems in artificial intelligence} (antrenarea și evaluarea clasificatorilor automați).
+    \item \textbf{68P20} --- \textit{Information storage and retrieval} (calculul similarității cosinus și indexarea pozițională a informației).
+\end{itemize}
+
 % Folosim spațiere simplă doar pentru cuprins ca să încapă tot pe o pagină
 \begin{spacing}{1}
 \tableofcontents
@@ -51,18 +69,43 @@
 
 \section{Introducere}
 \subsection{Contextul general al dezinformării online și fenomenul de „clickbait”}
-% Aici vom adăuga textul mai târziu
+
+Expansiunea platformelor digitale și a rețelelor sociale a transformat radical modul în care publicul accesează știrile, generând o competiție pentru atenția utilizatorilor. Într-un model economic bazat pe numărul de afișări și venituri din publicitate, numeroase publicații recurg la tehnica de tip \textit{clickbait} --- formularea unor titluri ambigue, exagerate sau bazate pe așa-numitul „gol de curiozitate” (\textit{curiosity gap}), menite să determine cititorul să acceseze pagina web.
+
+Spre deosebire de știrile fabricate integral (\textit{fake news}), articolele de tip \textit{clickbait} conțin adesea informații reale, însă le livrează într-o manieră manipulativă. Efectul cumulat al acestui fenomen constă în degradarea încrederii cititorilor în sursele media legitime, pierderea timpului utilizatorilor și favorizarea viralizării conținutului superficial în detrimentul jurnalismului informativ.
 
 \subsection{Definirea problemei: Discrepanța titlu-conținut}
-% Aici vom adăuga textul mai târziu
 
-\subsection{Scopul proiectului și obiectivele cercetării}
-% Aici vom adăuga textul mai târziu
+În jurnalismul clasic, redactarea știrilor respectă principiul \textbf{piramidei inversate}: informația esențială (cine, ce, unde, când) este prezentată chiar în primul paragraf (\textit{lead}), urmând ca detaliile secundare să fie expuse treptat. Articolele de tip \textit{clickbait} încalcă intenționat această convenție prin două mecanisme: fie titlul supralicitează un detaliu minor, fie răspunsul promis cititorului este amânat până în ultimele paragrafe ale articolului, obligând utilizatorul să parcurgă blocuri lungi de text nerelevant.
 
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.72\textwidth]{piramida_inversata.jpeg}
+    \caption{Structura jurnalistică de tip piramidă inversată, în care informațiile esențiale sunt livrate în primele paragrafe (încălcată de articolele de tip \textit{clickbait})}
+    \label{fig:piramida_inversata}
+\end{figure}
+
+Principala limitare a sistemelor automate actuale este că tratează corpul articolului ca pe o entitate statică (un singur șir de text), pierzând complet informația despre \textit{momentul} în care este livrat răspunsul. Astfel, un articol legitim lung și un articol \textit{clickbait} pot avea o similaritate globală apropiată față de titlu, deși structura lor internă este opusă.
+
+\subsection{Scopul proiectului, întrebările de cercetare și structura lucrării}
+
+Scopul acestei cercetări este definirea, formalizarea matematică și validarea experimentală a unei metrici structurale --- \textbf{Indexul de Amânare a Informației (IDI)} --- capabilă să cuantifice poziția relativă a informației relevante în raport cu titlul articolului. Contribuția originală constă în deplasarea analizei de la nivelul lexical de suprafață la distribuția spațială a relevanței pe paragrafe ordonate, fără a necesita modele neuronale costisitoare pe GPU.
+
+Pentru a ghida investigația experimentală, formulăm următoarele trei întrebări de cercetare (\textit{Research Questions}):
+\begin{itemize}
+    \item \textbf{RQ1 (Diferențierea structurală):} Poate poziția normalizată a paragrafului cel mai relevant față de titlu (metrica IDI) să diferențieze statistic articolele legitime de cele de tip \textit{clickbait} și să surprindă un fenomen distinct față de similaritatea globală?
+    \item \textbf{RQ2 (Importanța relativă a trăsăturilor):} Ce pondere au trăsăturile structurale ale textului ($\text{IDI}$, $\text{Sim}_{\max}$, numărul de paragrafe) în decizia unui clasificator comparativ cu indicatorii stilistici clasici din titlu (ex. prezența semnului de întrebare)?
+    \item \textbf{RQ3 (Performanța și eficiența clasificării):} Ce nivel de performanță (\textit{Accuracy}, \textit{Precision}, \textit{Recall}, \textit{F1-Score}) obțin clasificatorii clasici antrenați exclusiv pe trăsături structurale extrase pe CPU pe un set real de date?
+\end{itemize}
 
 \section{Stadiul actual al cercetării (Related Work)}
 \subsection{Metode anterioare pentru detectarea știrilor false pe baza textului}
+
+Primele direcții de cercetare privind combaterea dezinformării online s-au concentrat pe extragerea manuală a trăsăturilor lingvistice și stilometrice (\textit{feature engineering}). Aceste abordări analizează frecvența părților de vorbire, complexitatea sintactică, prezența superlativelor, a pronumelor demonstrative de tip \textit{forward-referencing} („acesta”, „iată ce”) și a semnelor de punctuație repetitive~\cite{potthast2016, vincze2020}. Pe baza acestor vectori de trăsături, algoritmi clasici de învățare supervizată --- precum \textit{Logistic Regression}, \textit{Support Vector Machines (SVM)} și \textit{Random Forest} --- au demonstrat o bună capacitate de generalizare pe seturi de date echilibrate, păstrând un cost computațional redus. Totuși, dependența exclusivă de indicii de suprafață face ca aceste modele să fie vulnerabile atunci când autorii formulează titluri aparent neutre.
+
 \subsection{Tehnologii de procesare a limbajului natural (NLP) folosite în prezent}
+
+Odată cu evoluția domeniului NLP, reprezentările lexicale bazate pe frecvență (\textit{Bag-of-Words} și \textbf{TF-IDF}) au fost completate de reprezentări vectoriale dense (\textit{Word Embeddings}) și, ulterior, de arhitecturi neuronale de tip \textit{Transformer}, precum \textbf{BERT} și \textbf{RoBERTa}~\cite{broscoteanu2023, ginga2024}. Aceste modele pre-antrenate reușesc să captureze relații semantice profunde și contextuale între cuvinte, obținând scoruri $F_1$ superioare în sarcinile de clasificare a textului. Cu toate acestea, aplicarea rețelelor neuronale profunde asupra articolelor jurnalistice lungi implică constrângeri practice importante: limitarea lungimii maxime a secvenței de intrare (de regulă $512$ tokeni, ceea ce duce la trunchierea finalului articolului), necesitatea accelerării hardware pe GPU și lipsa de transparență a deciziei.
 \subsection{Soluții existente pentru identificarea titlurilor de tip clickbait}
 
 În literatura de specialitate, detectarea automată a conținutului \textit{clickbait} s-a dezvoltat pe trei direcții principale:
