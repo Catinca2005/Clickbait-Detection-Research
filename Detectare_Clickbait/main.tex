@@ -108,6 +108,13 @@ Evaluarea pe setul complet va folosi metricile standard \textbf{Accuracy}, \text
     \item \textbf{Eficiență computațională și interpretabilitate față de BERT:} Deși rețelele neuronale de tip BERT ating scoruri $F_1$ ridicate (în jur de $0.88$~\cite{broscoteanu2023, ginga2024}), acestea implică un consum foarte mare de resurse hardware (necesită plăci video performante și timp îndelungat de antrenare) și nu oferă o justificare directă a deciziei. Abordarea noastră aduce o îmbunătățire practică semnificativă: rulează rapid pe un procesor obișnuit (CPU), are un consum minim de memorie și oferă o explicație clară, indicând exact paragraful în care este livrată informația.
 \end{itemize}
 
+\textbf{Metoda de demonstrare a diferențelor față de metricile existente:}
+Pentru a demonstra riguros că Indexul de Amânare a Informației (IDI) se comportă diferit față de similaritatea globală din literatură ($\text{Sim}_{\text{global}}$, calculată între titlu și întregul corp unit al articolului), aplicăm un protocol de evaluare diferențială pe toate cele $2.004$ articole reale din corpus:
+\begin{enumerate}
+    \item \textbf{Testul neparametric Wilcoxon (perechi):} Verificăm dacă distribuțiile scorurilor $\text{Sim}_{\text{global}}$ și $\text{IDI}$ calculate pe aceleași articole diferă semnificativ statistic ($p < 0.05$).
+    \item \textbf{Corelația rangurilor Spearman ($r$):} Măsurăm gradul de dependență dintre cele două metrici pentru a verifica ortogonalitatea lor.
+    \item \textbf{Evaluare izolată 1-la-1 și analiză de cazuri divergente:} Antrenăm același clasificator (\textit{Logistic Regression}) exclusiv pe $\text{Sim}_{\text{global}}$ comparativ cu perechea structurală $(\text{IDI}, \text{Sim}_{\max})$ și extragem articole reale în care abordarea globală eșuează din cauza lungimii textului.
+\end{enumerate}
 
 
 \section{Modelarea părții experimentale}
@@ -395,6 +402,35 @@ Diferența dintre scorurile $F_1$ ale abordării noastre ($0.3933$ pe clasa \tex
 \caption{Comparația metricilor de performanță între cei trei clasificatori evaluați}
 \label{fig:comparatie_modele}
 \end{figure}
+
+\textbf{Demonstrarea empirică a diferențelor față de similaritatea globală:}
+Aplicarea protocolului diferențial pe cele $2.004$ articole reale din \textit{Webis-CBC-16} confirmă că metrica IDI surprinde un fenomen structural distinct de similaritatea globală:
+\begin{itemize}
+    \item \textbf{Semnificație statistică și ortogonalitate:} Testul Wilcoxon pe perechi confirmă o diferență statistică puternică între valorile celor două metrici ($W = 889\,452.0$, $p = 4.49 \times 10^{-4} < 0.05$), iar coeficientul de corelație Spearman este practic nul ($r = -0.0283$, $p = 0.205$), demonstrând că IDI nu este redundantă față de scorul global.
+    \item \textbf{Performanță superioară în evaluarea izolată:} Antrenat exclusiv pe similaritatea globală existentă ($\text{Sim}_{\text{global}}$), clasificatorul \textit{Logistic Regression} obține $\text{Accuracy} = 55.86\%$ și $F_1 = 0.3746$ pe clasa \textit{clickbait}. Înlocuirea acesteia cu metrica structurală propusă ($\text{IDI} + \text{Sim}_{\max}$) crește acuratețea la $\mathbf{61.85\%}$ ($+5.99\%$) și scorul $F_1$ la $\mathbf{0.4047}$ ($+3.01\%$).
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Exemple reale din Webis-CBC-16 unde similaritatea globală diluată eșuează, iar metrica IDI identifică amânarea informației}
+\label{tab:divergent_examples}
+\renewcommand{\arraystretch}{1.25}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llccc}
+\toprule
+\textbf{ID Articol} & \textbf{Titlu (trunchiat)} & \textbf{Paragrafe} & \textbf{$\text{Sim}_{\text{global}}$ (Existent)} & \textbf{IDI (Propus)} \\
+\midrule
+607668877594497024 & Tony Nominees' Craziest Moments on Stage & 2 & $0.0132$ & $\mathbf{1.00}$ \\
+608041704625700864 & 66 Thoughts I Had While Watching Season 5, Ep. 9... & 17 & $0.0456$ & $\mathbf{1.00}$ \\
+608458572880576514 & How Big Is GE Capital? It Depends - WSJ & 2 & $0.0366$ & $\mathbf{1.00}$ \\
+608642524253663232 & Floyd Mayweather Jr. - In Photos... & 2 & $0.0470$ & $\mathbf{1.00}$ \\
+608719307183370240 & Could your imagination be making you fat? & 21 & $0.0298$ & $\mathbf{1.00}$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+După cum ilustrează Tabelul~\ref{tab:divergent_examples}, în articolele lungi de tip listă sau reportaj (precum \textit{,,Could your imagination be making you fat?''}, cu $21$ de paragrafe), informația relevantă este împinsă în ultimul paragraf ($\text{IDI} = 1.00$), însă tratarea textului ca un bloc unitar diluează similaritatea globală la valori infime ($0.0132$--$0.0470$).
 
 \subsection{Evaluarea performanței generale}
 
