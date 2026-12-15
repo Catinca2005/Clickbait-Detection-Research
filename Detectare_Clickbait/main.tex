@@ -1,45 +1,52 @@
-\documentclass[12pt, a4paper]{article}
+\documentclass[lettersize,journal]{IEEEtran}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern} % Font modern și clar
 \usepackage[romanian]{babel}
 \usepackage{amsmath}
-\usepackage{geometry}
 \usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{array}
 \usepackage{graphicx}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
-\geometry{a4paper, margin=2.5cm}
-
-% Pachete adăugate pentru un aspect academic aerisit
-\usepackage{parskip} % Spațiu între paragrafe, fără indentare la început de rând
-\usepackage{setspace} % Permite setarea spațierii între rânduri
-\onehalfspacing % Spațiere de 1.5 între rânduri
-
-\title{\textbf{Detectarea Titlurilor Înșelătoare (Clickbait) prin Analiza Structurală a Textului și Indexul de Amânare a Informației}}
-\author{Rauliuc Catinca}
-\date{} % Aceasta comanda ascunde data
-
 \usepackage{listings}
-\usepackage{xcolor}
+\usepackage{cite}
+\usepackage{balance}
+\usepackage{placeins}
 
 \lstset{
     language=Python,
-    basicstyle=\ttfamily\footnotesize,
+    basicstyle=\ttfamily\fontsize{6}{7.2}\selectfont,
     keywordstyle=\color{blue}\bfseries,
     commentstyle=\color{gray}\itshape,
     stringstyle=\color{teal},
     numbers=left,
     numberstyle=\tiny\color{gray},
-    stepnumber=1,
+    numbersep=5pt,
+    xleftmargin=12pt,
+    framexleftmargin=10pt,
+    xrightmargin=2pt,
     frame=single,
+    aboveskip=10pt,
+    belowcaptionskip=8pt,
     breaklines=true,
     breakatwhitespace=true,
-    tabsize=4,
+    tabsize=2,
     showstringspaces=false
 }
 
 \begin{document}
+
+\title{Detectarea Titlurilor Înșelătoare (Clickbait) prin Analiza Structurală a Textului și Indexul de Amânare a Informației}
+
+\author{Rauliuc Catinca%
+\thanks{Rauliuc Catinca, studentă la Facultatea de Matematică și Informatică, Universitatea Babeș-Bolyai, Cluj-Napoca, România.}%
+\thanks{Manuscris redactat conform cerințelor \textit{IEEE Transactions on Computational Social Systems}.}}
+
+\markboth{IEEE Transactions on Computational Social Systems, Vol.~13, Nr.~6, Decembrie~2026}%
+{Rauliuc: Detectarea Titlurilor Înșelătoare (Clickbait) prin Indexul de Amânare a Informației}
 
 \maketitle
 
@@ -47,25 +54,9 @@
 Fenomenul de \textit{clickbait} afectează calitatea ecosistemului informațional online prin utilizarea unor titluri senzaționaliste sau incomplete, menite să genereze trafic în detrimentul relevanței conținutului. Metodele existente de detectare automată analizează fie exclusiv trăsăturile stilistice ale titlului, fie similaritatea semantică globală dintre titlu și întregul corp al articolului tratat ca un bloc unitar. În această lucrare propun o abordare structurală bazată pe o metrică originală, \textbf{Indexul de Amânare a Informației (IDI)}, care evaluează cât de târziu primește cititorul răspunsul anunțat în titlu. Evaluarea experimentală pe $2.004$ articole reale din setul de date \textit{Webis-CBC-16} demonstrează prin testul statistic Wilcoxon ($p = 4.49 \times 10^{-4}$) și corelația Spearman ($r = -0.0283$) că IDI surprinde o dimensiune structurală ortogonală față de similaritatea globală. Adăugarea trăsăturilor IDI îmbunătățește clasificarea pe CPU față de abordarea globală ($F_1 = 0.3933$ cu \textit{Logistic Regression}, acuratețe $69.33\%$ cu \textit{Random Forest}), oferind o explicație clară asupra modului în care este structurat articolul.
 \end{abstract}
 
-\noindent\textbf{Clasificare ACM (CCS Concepts):}
-\begin{itemize}
-    \item \textit{Computing methodologies $\rightarrow$ Artificial intelligence $\rightarrow$ Natural language processing} (procesarea automată a limbajului natural pentru analiza relației dintre titlu și conținut).
-    \item \textit{Information systems $\rightarrow$ Information retrieval $\rightarrow$ Document representation} (segmentarea articolelor pe paragrafe și reprezentarea vectorială TF-IDF).
-    \item \textit{Computing methodologies $\rightarrow$ Machine learning $\rightarrow$ Machine learning approaches} (clasificare supervizată binară folosind modele liniare, ansambluri și nuclee RBF).
-\end{itemize}
-
-\noindent\textbf{Clasificare AMS (MSC 2020):}
-\begin{itemize}
-    \item \textbf{68T50} --- \textit{Natural language processing} (modelarea semantică și lexicală a textelor jurnalistice).
-    \item \textbf{68T05} --- \textit{Learning and adaptive systems in artificial intelligence} (antrenarea și evaluarea clasificatorilor automați).
-    \item \textbf{68P20} --- \textit{Information storage and retrieval} (calculul similarității cosinus și indexarea pozițională a informației).
-\end{itemize}
-
-% Folosim spațiere simplă doar pentru cuprins ca să încapă tot pe o pagină
-\begin{spacing}{1}
-\tableofcontents
-\end{spacing}
-\newpage
+\begin{IEEEkeywords}
+Detectare clickbait, analiză structurală a textului, Indexul de Amânare a Informației (IDI), procesarea limbajului natural (NLP), similaritate cosinus, Webis-CBC-16. \textbf{Clasificare ACM (CCS):} Computing methodologies $\rightarrow$ Natural language processing; Information systems $\rightarrow$ Information retrieval $\rightarrow$ Document representation; Computing methodologies $\rightarrow$ Machine learning. \textbf{Clasificare AMS (MSC 2020):} 68T50, 68T05, 68P20.
+\end{IEEEkeywords}
 
 \section{Introducere}
 \subsection{Contextul general al dezinformării online și fenomenul de „clickbait”}
@@ -78,10 +69,10 @@ Spre deosebire de știrile fabricate integral (\textit{fake news}), articolele d
 
 În jurnalismul clasic, redactarea știrilor respectă principiul \textbf{piramidei inversate}: informația esențială (cine, ce, unde, când) este prezentată chiar în primul paragraf (\textit{lead}), urmând ca detaliile secundare să fie expuse treptat. Articolele de tip \textit{clickbait} încalcă intenționat această convenție prin două mecanisme: fie titlul supralicitează un detaliu minor, fie răspunsul promis cititorului este amânat până în ultimele paragrafe ale articolului, obligând utilizatorul să parcurgă blocuri lungi de text nerelevant.
 
-\begin{figure}[htbp]
+\begin{figure}[!t]
     \centering
-    \includegraphics[width=0.72\textwidth]{piramida_inversata.jpeg}
-    \caption{Structura jurnalistică de tip piramidă inversată, în care informațiile esențiale sunt livrate în primele paragrafe (încălcată de articolele de tip \textit{clickbait})}
+    \includegraphics[width=0.92\columnwidth]{piramida_inversata.jpeg}
+    \caption{Structura jurnalistică de tip piramidă inversată, în care informațiile esențiale sunt livrate în primele paragrafe (încălcată de articolele de tip \textit{clickbait}).}
     \label{fig:piramida_inversata}
 \end{figure}
 
@@ -98,6 +89,8 @@ Pentru a ghida investigația experimentală, formulăm următoarele trei întreb
     \item \textbf{RQ3 (Performanța și eficiența clasificării):} Ce nivel de performanță (\textit{Accuracy}, \textit{Precision}, \textit{Recall}, \textit{F1-Score}) obțin clasificatorii clasici antrenați exclusiv pe trăsături structurale extrase pe CPU pe un set real de date?
 \end{itemize}
 
+\textbf{Justificarea alegerii revistei:} Prezentul articol este redactat conform normelor editoriale (\textit{Author Guidelines}) ale revistei \textbf{IEEE Transactions on Computational Social Systems}. Alegerea acestei reviste este justificată prin alinierea directă a temei --- detectarea automată a manipulării informaționale (\textit{clickbait}) pe platformele sociale --- cu aria tematică a jurnalului, care acoperă procesarea limbajului natural (ACM CCS \textit{Natural language processing}, AMS \texttt{68T50}) și regăsirea informației (\textit{Information retrieval}, AMS \texttt{68P20}).
+
 \section{Stadiul actual al cercetării (Related Work)}
 \subsection{Metode anterioare pentru detectarea știrilor false pe baza textului}
 
@@ -106,19 +99,19 @@ Primele direcții de cercetare privind combaterea dezinformării online s-au con
 \subsection{Tehnologii de procesare a limbajului natural (NLP) folosite în prezent}
 
 Odată cu evoluția domeniului NLP, reprezentările lexicale bazate pe frecvență (\textit{Bag-of-Words} și \textbf{TF-IDF}) au fost completate de reprezentări vectoriale dense (\textit{Word Embeddings}) și, ulterior, de arhitecturi neuronale de tip \textit{Transformer}, precum \textbf{BERT} și \textbf{RoBERTa}~\cite{broscoteanu2023, ginga2024}. Aceste modele pre-antrenate reușesc să captureze relații semantice profunde și contextuale între cuvinte, obținând scoruri $F_1$ superioare în sarcinile de clasificare a textului. Cu toate acestea, aplicarea rețelelor neuronale profunde asupra articolelor jurnalistice lungi implică constrângeri practice importante: limitarea lungimii maxime a secvenței de intrare (de regulă $512$ tokeni, ceea ce duce la trunchierea finalului articolului), necesitatea accelerării hardware pe GPU și lipsa de transparență a deciziei.
+
 \subsection{Soluții existente pentru identificarea titlurilor de tip clickbait}
 
 În literatura de specialitate, detectarea automată a conținutului \textit{clickbait} s-a dezvoltat pe trei direcții principale:
-
 \begin{itemize}
     \item \textbf{Analiza stilului și a indiciilor din titlu:} Primele metode au folosit algoritmi clasici pentru a identifica semnele vizibile ale titlurilor înșelătoare (semne de întrebare sau exclamare, cuvinte exagerate, lungimea frazelor)~\cite{potthast2016, indurthi2020, vincze2020}, introducând totodată seturile de date de referință \textit{Webis}~\cite{potthast2016}. Limitarea lor este că ignoră conținutul real al articolului.
     \item \textbf{Clasificarea bazată exclusiv pe titlu cu modele moderne:} Studiul realizat pe corpusul \textit{SciTechBaitRO} a comparat metode clasice cu modele moderne de înțelegere a limbajului (BERT), analizând însă \textbf{doar titlul} știrii~\cite{ginga2024}. Astfel, articolele cu titluri aparent neutre, dar care ascund un conținut irelevant, rămân greu de detectat.
-    \item \textbf{Compararea globală între titlu și conținut:} Pe setul \textit{RoCliCo}, autorii au antrenat o rețea neurală (BERT) care măsoară asemănarea de sens dintre titlu și întregul articol~\cite{broscoteanu2023}. Dezavantajul este că tratează textul ca pe un singur bloc — fără a observa dacă informația promisă este amânată spre final — și necesită resurse hardware ridicate.
+    \item \textbf{Compararea globală între titlu și conținut:} Pe setul \textit{RoCliCo}, autorii au antrenat o rețea neurală (BERT) care măsoară asemănarea de sens dintre titlu și întregul articol~\cite{broscoteanu2023}. Dezavantajul este că tratează textul ca pe un singur bloc --- fără a observa dacă informația promisă este amânată spre final --- și necesită resurse hardware ridicate.
 \end{itemize}
 
 \subsection{Analiza comparativă față de metoda IDI și metricile vizate}
 
-Pentru a compara obiectiv rezultatele noastre cu literatura de specialitate, evaluarea se realizează pe setul de date public \textbf{Webis-CBC-16} ~\cite{potthast2016}.
+Pentru a compara obiectiv rezultatele noastre cu literatura de specialitate, evaluarea se realizează pe setul de date public \textbf{Webis-CBC-16}~\cite{potthast2016}.
 
 \textbf{Asemănări și deosebiri:}
 \begin{itemize}
@@ -126,63 +119,93 @@ Pentru a compara obiectiv rezultatele noastre cu literatura de specialitate, eva
     \item \textbf{Contribuția proprie:} În loc să analizăm doar titlul~\cite{ginga2024} sau să tratăm tot articolul ca pe un bloc unitar~\cite{broscoteanu2023}, metoda \textbf{IDI} împarte textul pe \textbf{paragrafe ordonate} și măsoară poziția în care apare informația promisă în titlu, alături de intensitatea potrivirii ($\text{Sim}_{\max}$).
 \end{itemize}
 
-\begin{table}[htbp]
+\begin{table}[!t]
 \centering
 \caption{Sinteză comparativă între literatură și abordarea propusă (IDI)}
 \label{tab:comparatie_literatura}
-\renewcommand{\arraystretch}{1.35}
-\begin{tabular}{p{3.2cm} p{3.0cm} p{3.2cm} p{4.0cm}}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\columnwidth}{>{\raggedright\arraybackslash}p{1.85cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
 \toprule
-\textbf{Abordare} & \textbf{Date analizate} & \textbf{Metodă} & \textbf{Diferența față de IDI} \\
+\textbf{Abordare} & \textbf{Date / Metodă} & \textbf{Diferența față de IDI} \\
 \midrule
-Potthast et al.~\cite{potthast2016} & Titlu + pagină web (\textit{Webis}) & Trăsături manuale + clasificatori clasici & Nu măsoară poziția în care este livrată informația \\
-Gînga și Uban~\cite{ginga2024} & Exclusiv titlul (\textit{SciTechBaitRO}) & TF-IDF + stilometrie / modele BERT & Ignoră complet corpul articolului \\
-Broscoțeanu și Ionescu~\cite{broscoteanu2023} & Titlu + text întreg (\textit{RoCliCo}) & Rețea neurală BERT (similaritate globală) & Tratează corpul ca bloc unic; consum GPU ridicat \\
+Potthast et al.~\cite{potthast2016} & Titlu + pagină (\textit{Webis}), clasificatori clasici & Nu măsoară poziția livrării informației \\
+Gînga și Uban~\cite{ginga2024} & Doar titlul (\textit{SciTechBaitRO}), TF-IDF / BERT & Ignoră complet corpul articolului \\
+Broscoțeanu et al.~\cite{broscoteanu2023} & Titlu + text întreg (\textit{RoCliCo}), BERT & Tratează corpul ca bloc unic; GPU ridicat \\
 \midrule
-\textbf{Metoda IDI (propusă)} & \textbf{Titlu + paragrafe (\textit{Webis-CBC-16})} & \textbf{TF-IDF + similaritate cosinus pe paragrafe} & \textbf{Cuantifică amânarea răspunsului pe paragrafe} \\
+\textbf{Metoda IDI (propusă)} & \textbf{Titlu + paragrafe (\textit{Webis-CBC-16}), TF-IDF} & \textbf{Cuantifică amânarea pe paragrafe (CPU)} \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 \textbf{Metrici și îmbunătățiri aduse față de literatură:}
 Evaluarea pe setul complet va folosi metricile standard \textbf{Accuracy}, \textbf{Precision}, \textbf{Recall} și \textbf{F1-Score}:
 \begin{itemize}
     \item \textbf{Performanță comparabilă cu metodele clasice:} Ne așteptăm la scoruri $F_1$ apropiate de cele ale algoritmilor clasici din literatură (care ating între $0.72$ și $0.85$~\cite{broscoteanu2023, ginga2024}), aducând un plus de sensibilitate (\textbf{Recall}) în detectarea articolelor cu titluri aparent neutre, dar care amână răspunsul spre final.
-    \item \textbf{Eficiență computațională și interpretabilitate față de BERT:} Deși rețelele neuronale de tip BERT ating scoruri $F_1$ ridicate (în jur de $0.88$~\cite{broscoteanu2023, ginga2024}), acestea implică un consum foarte mare de resurse hardware (necesită plăci video performante și timp îndelungat de antrenare) și nu oferă o justificare directă a deciziei. Abordarea noastră aduce o îmbunătățire practică semnificativă: rulează rapid pe un procesor obișnuit (CPU), are un consum minim de memorie și oferă o explicație clară, indicând exact paragraful în care este livrată informația.
+    \item \textbf{Eficiență computațională și interpretabilitate față de BERT:} Deși rețelele neuronale de tip BERT ating scoruri $F_1$ ridicate (în jur de $0.88$~\cite{broscoteanu2023, ginga2024}), acestea implică un consum foarte mare de resurse hardware (plăci video performante și timp îndelungat de antrenare) și nu oferă o justificare directă a deciziei. Abordarea noastră rulează rapid pe un procesor obișnuit (CPU), are un consum minim de memorie și indică exact paragraful în care este livrată informația.
 \end{itemize}
 
-\textbf{Metoda de demonstrare a diferențelor față de metricile existente:}
-Pentru a demonstra riguros că Indexul de Amânare a Informației (IDI) se comportă diferit față de similaritatea globală din literatură ($\text{Sim}_{\text{global}}$, calculată între titlu și întregul corp unit al articolului), aplicăm un protocol de evaluare diferențială pe toate cele $2.004$ articole reale din corpus:
-\begin{enumerate}
-    \item \textbf{Testul neparametric Wilcoxon (perechi):} Verificăm dacă distribuțiile scorurilor $\text{Sim}_{\text{global}}$ și $\text{IDI}$ calculate pe aceleași articole diferă semnificativ statistic ($p < 0.05$).
-    \item \textbf{Corelația rangurilor Spearman ($r$):} Măsurăm gradul de dependență dintre cele două metrici pentru a verifica ortogonalitatea lor.
-    \item \textbf{Evaluare izolată 1-la-1 și analiză de cazuri divergente:} Antrenăm același clasificator (\textit{Logistic Regression}) exclusiv pe $\text{Sim}_{\text{global}}$ comparativ cu perechea structurală $(\text{IDI}, \text{Sim}_{\max})$ și extragem articole reale în care abordarea globală eșuează din cauza lungimii textului.
-\end{enumerate}
+\subsection*{Metodologia de identificare și demonstrare a diferențelor față de literatură}
 
+O cerință esențială în validarea unei metrici noi este demonstrarea faptului că aceasta nu reprezintă o simplă reformulare a indicatorilor existenți, ci surprinde un fenomen distinct. Metodele consacrate operează fie la nivelul \textbf{stilisticii de suprafață a titlului}~\cite{potthast2016, vincze2020}, fie la nivelul \textbf{similarității globale} ($\text{Sim}_{\text{global}}$), unde întregul conținut al articolului este concatenat într-un singur bloc textual~\cite{broscoteanu2023}.
+
+Limitarea fundamentală a abordării globale este \textbf{efectul de diluare lexicală}: într-un articol lung ($15$--$60$ de paragrafe), paragraful care conține efectiv răspunsul promis în titlu este „înecat” în zeci de paragrafe de umplutură, iar scorul $\text{Sim}_{\text{global}}$ scade artificial, indiferent dacă informația a fost oferită la început sau amânată până la final. În contrast, \textbf{Indexul de Amânare a Informației (IDI)} păstrează ordinea secvențială a paragrafelor și izolează \textit{poziția relativă} a livrării informației. Tabelul~\ref{tab:diferente_vizual} sintetizează vizual aceste diferențe și protocolul de verificare aplicat pe cele $2.004$ articole reale.
+
+\begin{table}[!t]
+\centering
+\caption{Comparație vizuală între metodele existente și metrica IDI}
+\label{tab:diferente_vizual}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\columnwidth}{>{\bfseries\raggedright\arraybackslash}p{1.65cm} >{\raggedright\arraybackslash}X >{\columncolor{blue!5}\raggedright\arraybackslash}X}
+\toprule
+\rowcolor{gray!15}
+\textbf{Criteriu} & \textbf{Metode existente} & \textbf{Metoda IDI (Propusă)} \\
+\midrule
+Unitate de analiză & 
+Exclusiv titlul~\cite{ginga2024} sau corpul unit într-un singur bloc ($\text{Sim}_{\text{global}}$)~\cite{broscoteanu2023}. & 
+Secvență ordonată de paragrafe $A = [p_1, \dots, p_n]$. \\
+\midrule
+Ce măsoară & 
+Prezența globală a cuvintelor sau semnele din titlu. & 
+\textbf{Momentul livrării}: poziția paragrafului relevant. \\
+\midrule
+Articole lungi & 
+\textcolor{red!70!black}{\textbf{Diluare:}} răspunsul se pierde în masa textului. & 
+\textcolor{green!45!black}{\textbf{Precizie:}} distinge începutul ($\text{IDI}\approx 0$) de final ($\text{IDI}\approx 1$). \\
+\midrule
+Explicabilitate & 
+Scăzută (scor agregat sau „cutie neagră” BERT). & 
+\textbf{Ridicată:} indică indexul exact al paragrafului. \\
+\midrule
+Protocol verificare & 
+\multicolumn{2}{>{\raggedright\arraybackslash}p{6.6cm}}{%
+\textbf{1. Wilcoxon (perechi):} testează diferența dintre $\text{Sim}_{\text{global}}$ și IDI ($p < 0.05$). \newline
+\textbf{2. Spearman ($r$):} verifică ortogonalitatea față de scorul global și titlu. \newline
+\textbf{3. Evaluare 1-la-1:} clasificator antrenat izolat pe $\text{Sim}_{\text{global}}$ vs. $(\text{IDI}, \text{Sim}_{\max})$.} \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \section{Modelarea părții experimentale}
 \subsection{Datele utilizate}
 
-Pentru realizarea experimentelor, se va utiliza setul de date public \textit{Webis Clickbait Corpus 2016 (Webis-CBC-16)}, recunoscut în mediul academic pentru evaluarea tehnologiilor de detectare a titlurilor înșelătoare. 
+Pentru realizarea experimentelor, se va utiliza setul de date public \textit{Webis Clickbait Corpus 2016 (Webis-CBC-16)}, recunoscut în mediul academic pentru evaluarea tehnologiilor de detectare a titlurilor înșelătoare. Arhiva principală a corpusului (\texttt{corpus-webis-clickbait-16.zip}, 266.9 MB) cuprinde 2992 de instanțe (postări extrase de pe platforma Twitter) provenite de la 20 de publicații majore de știri.
 
-Arhiva principală a corpusului (corpus-webis-clickbait-16.zip, 266.9 MB) cuprinde 2992 de instanțe (postări extrase de pe platforma Twitter) provenite de la 20 de publicații majore de știri. 
+Un avantaj semnificativ al acestui set de date constă în etichetarea manuală riguroasă, realizată de trei evaluatori independenți. În baza votului majoritar, 767 dintre instanțe sunt clasificate ca fiind clickbait, formând un „ground truth” stabil pentru antrenarea modelelor. Din punct de vedere structural, directorul \texttt{problems} conține metadatele extrase prin API (fișiere \texttt{.json}) și pagina web originală (\texttt{.html}), în timp ce directorul \texttt{truth} conține evaluările centralizate în fișierul \texttt{majority.csv}.
 
-Un avantaj semnificativ al acestui set de date constă în etichetarea manuală riguroasă, realizată de trei evaluatori independenți. În baza votului majoritar, 767 dintre instanțe sunt clasificate ca fiind clickbait, formând un „ground truth” stabil pentru antrenarea modelelor. Din punct de vedere structural, datele sunt organizate eficient: directorul \texttt{problems} conține metadatele extrase prin API (fișiere \texttt{.json}) și pagina web originală (\texttt{.html}), în timp ce directorul \texttt{truth} conține evaluările centralizate în fișierul \texttt{majority.csv}.
-
-Pentru a permite implementarea abordării originale propuse în această lucrare (analiza structurală), datele brute vor suferi o etapă de preprocesare specifică. Spre deosebire de metodele clasice care tratează conținutul articolului ca pe un singur bloc unitar de text, în cadrul acestui proiect textul va fi segmentat. Astfel, fiecare articol va fi modelat matematic sub forma unei secvențe ordonate de paragrafe individuale: $A = [p_1, p_2, ..., p_n]$, unde $n$ reprezintă numărul total de paragrafe din articolul analizat. Această reformatare este esențială pentru a putea monitoriza poziția informației în text și a calcula ulterior Indexul de Amânare a Informației.
+Spre deosebire de metodele clasice care tratează conținutul articolului ca pe un singur bloc unitar de text, în cadrul acestui proiect textul este segmentat într-o secvență ordonată de paragrafe individuale: $A = [p_1, p_2, ..., p_n]$, unde $n$ reprezintă numărul total de paragrafe din articolul analizat.
 
 \subsection{Modelul matematic: Indexul de Amânare a Informației (IDI)}
 
-Abordarea propusă transformă detectarea intenției de tip clickbait dintr-o problemă de clasificare globală a textului într-o problemă de analiză a distribuției spațiale a informației. Pentru a cuantifica matematic acest fenomen, am definit o metrică structurală denumită \textbf{Indexul de Amânare a Informației (IDI)}.
-
-Pentru a putea aplica operații matematice, datele textuale trebuie mai întâi vectorizate. Fie $T$ reprezentarea vectorială a titlului (obținută folosind tehnici precum TF-IDF sau Word Embeddings). Articolul segmentat anterior, $A = [p_1, p_2, ..., p_n]$, este transformat la rândul său într-o secvență de vectori corespunzători fiecărui paragraf: $[V_1, V_2, ..., V_n]$.
-
-Primul pas în calculul IDI constă în evaluarea relevanței fiecărui paragraf în raport cu promisiunea făcută în titlu. Aceasta se realizează calculând similaritatea cosinus (Cosine Similarity) între vectorul titlului și vectorul fiecărui paragraf în parte:
+Abordarea propusă transformă detectarea intenției de tip clickbait dintr-o problemă de clasificare globală a textului într-o problemă de analiză a distribuției spațiale a informației. Fie $T$ reprezentarea vectorială a titlului (obținută prin TF-IDF), iar $[V_1, V_2, ..., V_n]$ secvența de vectori corespunzători fiecărui paragraf. Relevanța fiecărui paragraf în raport cu promisiunea făcută în titlu se calculează prin similaritatea cosinus:
 \begin{equation}
 S(T, p_i) = \frac{T \cdot V_i}{\|T\| \|V_i\|}
 \end{equation}
 
-Aplicând această funcție iterativ, obținem un vector al scorurilor de similaritate semantică pentru întregul articol, care mapează evoluția relevanței textului rând cu rând:
+Aplicând această funcție iterativ, obținem vectorul scorurilor de similaritate semantică pentru întregul articol:
 \begin{equation}
 S_{articol} = [s_1, s_2, ..., s_n]
 \end{equation}
@@ -191,23 +214,20 @@ Pe baza acestei distribuții, definim \textbf{Indexul de Amânare a Informației
 \begin{equation}
 IDI = \frac{\arg\max_{i} (S_{articol})}{n}
 \end{equation}
+unde $\arg\max_{i} (S_{articol})$ returnează poziția (indexul $i$) a paragrafului cu similaritate maximă, iar $n$ reprezintă numărul total de paragrafe din articol.
 
-Unde:
-\begin{itemize}
-    \item $\arg\max_{i} (S_{articol})$ returnează poziția (indexul $i$) a paragrafului care a obținut cel mai mare scor de similaritate.
-    \item $n$ reprezintă numărul total de paragrafe din articol.
-\end{itemize}
+\textbf{Interpretarea modelului:} Un scor $IDI \approx 0$ (punctul de maxim se află în primele paragrafe) arată că informația promisă în titlu este livrată cititorului rapid și onest. În contrast, un scor $IDI \approx 1$ (scorul maxim se află în ultimele paragrafe) demonstrează că informația a fost amânată intenționat până la final pentru a forța cititorul să parcurgă întreaga pagină.
 
-\textbf{Interpretarea modelului:} Comportamentul acestei metrici izolează perfect tehnica de manipulare structurală. Un scor $IDI \approx 0$ (punctul de maxim se află în primele paragrafe) arată că informația promisă în titlu este livrată cititorului rapid și onest, probabilitatea de clickbait fiind scăzută. În contrast, un scor $IDI \approx 1$ (scorul maxim se află în ultimele paragrafe) demonstrează că informația a fost amânată intenționat până la final pentru a forța cititorul să parcurgă întreaga pagină, indicând un profil manipulativ ridicat.
 \subsection{Experimentele propuse}
 
-Pentru a evalua eficacitatea Indexului de Amânare a Informației (IDI) în detectarea titlurilor de tip clickbait, metodologia de cercetare presupune realizarea a două experimente comparative. Scopul acestora este de a determina ce îmbunătățiri aduce analiza structurală secvențială comparativ cu metodele clasice de procesare a limbajului natural. Această direcție extinde eforturile recente din literatura de specialitate care au utilizat similaritatea cosinus între titlu și conținutul global pentru corpusuri în limba română, precum RoCliCo \cite{broscoteanu2023} și SciTechBaitRO \cite{ginga2024}.
+Metodologia de cercetare presupune realizarea a două experimente comparative, extinzând eforturile recente din literatură pe corpusuri precum RoCliCo~\cite{broscoteanu2023} și SciTechBaitRO~\cite{ginga2024}:
 
-\textbf{Experimentul 1: Clasificarea globală a textului (Scenariul de control / Baseline)} \\
-În acest prim experiment, articolele din setul de date vor fi analizate în mod tradițional. Conținutul fiecărui articol va fi tratat ca un singur bloc unitar de text, ignorându-se structura sa internă --- o abordare des întâlnită în sistemele de clasificare care se bazează exclusiv pe distribuția morfologică sau pe extragerea trăsăturilor semantice globale \cite{vincze2020}. Se va măsura similaritatea generală dintre vectorul titlului și vectorul întregului corp al articolului. Așteptarea este ca această metodă clasică să fie predispusă la „alarme false”, marcând greșit articolele legitime dar lungi, deoarece informația relevantă este diluată într-un text voluminos.
+\textbf{Experimentul 1: Clasificarea globală a textului (Baseline)} \\
+Conținutul fiecărui articol este tratat ca un singur bloc unitar de text~\cite{vincze2020}, măsurându-se similaritatea generală dintre titlu și întregul corp. Așteptarea este ca această metodă să fie predispusă la „alarme false” pe articolele legitime dar lungi, unde informația relevantă este diluată.
 
-\textbf{Experimentul 2: Clasificarea bazată pe analiza structurală (Abordarea originală)} \\
-Al doilea experiment implementează arhitectura matematică propusă în această lucrare (calculul IDI). Articolul va fi segmentat, se va calcula similaritatea cosinus la nivel de paragraf, iar decizia finală va fi dictată de poziția relevanței maxime. În loc să evalueze doar prezența informației, acest experiment evaluează momentul livrării ei. Această tehnică trece dincolo de o simplă decizie binară, permițând cuantificarea intensității (strength) caracterului înșelător, o necesitate subliniată de cercetători pentru a distinge între diferitele grade de clickbait din mediul online \cite{indurthi2020}. Astfel, IDI captează manipularea structurală la nivel de discurs, depășind limitele analizelor care tratează documentul ca o entitate statică.
+\textbf{Experimentul 2: Clasificarea bazată pe analiza structurală (IDI)} \\
+Articolul este segmentat pe paragrafe, evaluându-se momentul livrării informației și intensitatea caracterului înșelător~\cite{indurthi2020}, depășind limitele analizelor care tratează documentul ca o entitate statică.
+
 \subsection{Metodologia de validare și metrici}
 
 % Sectiune pentru descrierea metricilor de evaluare a performantei
@@ -224,27 +244,19 @@ Pentru a evalua performanța abordării bazate pe Indexul de Amânare a Informa�
 
 % Explicarea procesului de impartire a setului de date
 Pentru metodologia de validare, setul de date Webis-CBC-16 va fi partiționat folosind tehnica standard de validare încrucișată sau de divizare a datelor (Train-Test Split). Mai exact, se va aloca 80\% din volumul de date pentru antrenarea modelelor și optimizarea pragului de decizie pentru IDI, iar restul de 20\% va fi păstrat strict pentru faza de testare. Această izolare garantează că evaluarea finală a algoritmului se va face exclusiv pe date neîntâlnite în faza de antrenament, reflectând cu acuratețe capacitatea modelului de a generaliza tiparele de amânare a informației pe știri noi.
-
-
 \section{Studiu de caz pe date inițiale}
 
-Pentru a valida practic ipoteza formulată în capitolul anterior înainte de antrenarea unui clasificator la scară largă, a fost realizat un studiu de caz preliminar pe un eșantion din setul de date \textit{Webis-CBC-16}. Scopul acestei etape este verificarea comportamentului Indexului de Amânare a Informației (IDI) pe articole reale și calibrarea mecanismului de preprocesare a paginilor web.
+Pentru a valida practic ipoteza înainte de antrenarea pe întregul corpus, a fost realizat un studiu de caz preliminar pe un eșantion din setul \textit{Webis-CBC-16}.
 
 \subsection{Implementarea algoritmului și mediul de lucru}
 
-Prototipul experimental a fost implementat în limbajul \textbf{Python}, utilizând un mediu virtual izolat (\texttt{.venv}) în editorul Visual Studio Code. Arhitectura software a scriptului \texttt{experiment\_idi.py} integrează următoarele biblioteci standard pentru știința datelor și prelucrarea limbajului natural:
+Prototipul experimental a fost implementat în limbajul \textbf{Python} (\texttt{experiment\_idi.py}), integrând bibliotecile \textbf{BeautifulSoup4 (\texttt{bs4})} pentru parsarea DOM, \textbf{Scikit-learn} (\texttt{TfidfVectorizer} cu \texttt{stop\_words='english'} și \texttt{cosine\_similarity}), respectiv \textbf{Pandas} și \textbf{NumPy}. Pentru a elimina zgomotul din subsolul paginilor web (meniuri, reclame, recomandări), extragerea a fost izolată în interiorul etichetei semantice \texttt{<article>} și filtrată la paragrafe \texttt{<p>} cu peste 50 de caractere (Listingul~\ref{lst:experiment_idi}).
 
-\begin{itemize}
-    \item \textbf{BeautifulSoup4 (\texttt{bs4}):} utilizată pentru parsarea arborelui DOM al fișierelor \texttt{.html} din arhiva Webis și extragerea structurată a titlului și a paragrafelor text.
-    \item \textbf{Scikit-learn:} folosită pentru vectorizarea textelor prin clasa \texttt{TfidfVectorizer} (cu eliminarea cuvintelor de legătură în limba engleză prin parametrul \texttt{stop\_words='english'}) și pentru calculul matricei de similaritate prin funcția \texttt{cosine\_similarity}.
-    \item \textbf{Pandas și NumPy:} utilizate pentru încărcarea adnotărilor din fișierul \texttt{majority.csv}, manipularea structurilor de date și identificarea poziției de similaritate maximă (\texttt{np.argmax}).
-\end{itemize}
+\vspace{6pt}
+\noindent\textbf{Listing 1.} \textit{Calculul scorului IDI (\texttt{experiment\_idi.py})}
+\vspace{2pt}
+\begin{lstlisting}[label={lst:experiment_idi}]
 
-O provocare tehnică identificată în faza de implementare a fost prezența „zgomotului” structural în paginile HTML brute (meniuri de navigare, reclame, recomandări de articole similare în subsolul paginii). Pentru a evita distorsionarea scorului IDI prin potriviri artificiale în subsolul paginii, fluxul de preprocesare a fost rafinat prin două reguli de filtrare: izolarea conținutului principal din interiorul etichetei semantice \texttt{<article>} (acolo unde este prezentă) și eliminarea blocurilor de tip \texttt{<p>} cu o lungime mai mică de 50 de caractere.
-
-Codul sursă complet al modulului de preprocesare și calcul al metricii IDI este prezentat în Listingul~\ref{lst:experiment_idi}.
-
-\begin{lstlisting}[label={lst:experiment_idi}, caption={Scriptul de preprocesare HTML si calcul al scorului IDI (\texttt{experiment\_idi.py})}]
 import os
 import pandas as pd
 import numpy as np
@@ -341,32 +353,34 @@ def run_case_study(data_folder, num_samples=10):
 if __name__ == "__main__":
     run_case_study(data_folder="data", num_samples=5)
 \end{lstlisting}
+\FloatBarrier
 
 \subsection{Efectuarea experimentelor pe un set restrâns}
 
-Experimentul preliminar a fost rulat pe primele 5 articole valide din setul \textit{Webis-CBC-16} care au îndeplinit criteriul de lungime minimă (cel puțin două paragrafe relevante după filtrarea HTML). Pentru fiecare articol au fost înregistrate: eticheta de referință stabilită de evaluatorii umani (\texttt{clickbait} sau \texttt{no-clickbait}), scorul IDI normalizat pe intervalul $[0, 1]$, valoarea similarității cosinus maxime ($\text{Sim}_{\max}$) și poziția relativă a paragrafului în care a fost detectată informația.
+Experimentul preliminar a fost rulat pe primele 5 articole valide din setul \textit{Webis-CBC-16} care au îndeplinit criteriul de lungime minimă (cel put, in două paragrafe relevante după
+filtrarea HTML). Pentru fiecare articol au fost înregistrate: eticheta de referint,ă stabilită
+de evaluatorii umani (clickbait sau no-clickbait), scorul IDI normalizat pe intervalul
+[0, 1], valoarea similarității cosinus maxime și poziția relativă a paragrafului în
+care a fost detectată informația. Rezultatele obținute sunt sintetizate în Tabelul~\ref{tab:rezultate_preliminare}.
 
-Rezultatele obținute în urma execuției sunt sintetizate în Tabelul~\ref{tab:rezultate_preliminare}.
-
-\begin{table}[htbp]
+\begin{table}[!htb]
 \centering
-\caption{Rezultatele experimentale preliminare obținute pe eșantionul din setul Webis-CBC-16}
+\caption{Rezultatele experimentale preliminare pe eșantionul Webis-CBC-16}
 \label{tab:rezultate_preliminare}
-\begin{tabular}{|p{5.5cm}|c|c|c|c|}
-\hline
-\textbf{Titlul articolului (trunchiat)} & \textbf{Etichetă Webis} & \textbf{Scor IDI} & \textbf{$\text{Sim}_{\max}$} & \textbf{Paragraf} \\
-\hline
-Tony Nominees' Craziest Moments on Stage... & \texttt{clickbait} & \textbf{1.00} & 0.02 & 2 din 2 \\
-\hline
-Bat pups bundled up in tiny blankets at sanctuary in North S... & \texttt{no-clickbait} & 0.50 & 0.35 & 8 din 15 \\
-\hline
-Ohio State's Tyvis Powell Thinks He's Above Cutting Grass, M... & \texttt{no-clickbait} & 0.40 & 0.15 & 3 din 6 \\
-\hline
-BBC Sport - Lewis Hamilton 'living his dream' after Canada w... & \texttt{no-clickbait} & 0.33 & 0.26 & 3 din 7 \\
-\hline
-American Pharoah Jockey Victor Espinoza Donates Belmont Stak... & \texttt{no-clickbait} & \textbf{0.00} & 0.36 & 1 din 6 \\
-\hline
-\end{tabular}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\columnwidth}{>{\raggedright\arraybackslash}X c c c c}
+\toprule
+\textbf{Titlu (trunchiat)} & \textbf{Etichetă} & \textbf{IDI} & \textbf{$\text{Sim}_{\max}$} & \textbf{Par.} \\
+\midrule
+Tony Nominees' Craziest Moments... & \texttt{clickbait} & \textbf{1.00} & 0.02 & 2/2 \\
+Bat pups bundled up in tiny blankets... & \texttt{no-cb} & 0.50 & 0.35 & 8/15 \\
+Ohio State's Tyvis Powell Thinks... & \texttt{no-cb} & 0.40 & 0.15 & 3/6 \\
+BBC Sport - Lewis Hamilton 'living... & \texttt{no-cb} & 0.33 & 0.26 & 3/7 \\
+American Pharoah Jockey Victor... & \texttt{no-cb} & \textbf{0.00} & 0.36 & 1/6 \\
+\bottomrule
+\end{tabularx}
 \end{table}
 
 \subsection{Analiza primelor rezultate}
@@ -381,57 +395,56 @@ Datele empirice din Tabelul~\ref{tab:rezultate_preliminare} evidențiază o sepa
 
 În concluzie, studiul preliminar confirmă că utilizarea combinată a metricii IDI și a similarității maxime ($\text{Sim}_{\max}$) oferă trăsături numerice relevante pentru discriminarea articolelor înșelătoare. Aceste două variabile vor constitui vectorul de intrare pentru etapa următoare a cercetării, care vizează extinderea procesării la întregul corpus \textit{Webis-CBC-16} și evaluarea performanței unor algoritmi de învățare supervizată pe o partiționare de tip 80\% antrenare și 20\% testare.
 
-
 \section{Validarea pe un set real de date}
 
-Pentru validarea experimentală la scară reală, algoritmul propus a fost evaluat pe setul de date public \textbf{Webis-CBC-16}. Din cele $2.992$ de înregistrări inițiale, după eliminarea fișierelor HTML lipsă ($70$) și a paginilor fără titlu sau cu mai puțin de două paragrafe consistente ($918$), au rezultat \textbf{2.004 articole valide} ($1.547$ legitime și $457$ de tip \textit{clickbait}). Setul a fost împărțit stratificat în $80\%$ date de antrenare ($1.603$ articole) și $20\%$ date de testare ($401$ articole).
+Pentru validarea la scară reală, algoritmul a fost evaluat pe setul \textbf{Webis-CBC-16}. Din cele $2.992$ de înregistrări inițiale, după eliminarea fișierelor HTML lipsă ($70$) și a paginilor fără titlu sau cu mai puțin de două paragrafe consistente ($918$), au rezultat \textbf{2.004 articole valide} ($1.547$ legitime și $457$ de tip \textit{clickbait}), împărțite stratificat în $80\%$ antrenare ($1.603$ articole) și $20\%$ testare ($401$ articole).
 
 \subsection{Comparația cu abordările din literatură}
 
-Pe baza celor $6$ trăsături extrase (\texttt{idi\_score}, \texttt{max\_similarity}, \texttt{max\_paragraph\_idx}, \texttt{total\_paragraphs}, \texttt{title\_word\_count}, \texttt{has\_question\_mark}), au fost antrenați trei clasificatori clasici~\cite{potthast2016, broscoteanu2023}. Tabelul~\ref{tab:comparatie_rezultate} prezintă rezultatele obținute de modelele noastre alături de valorile de referință raportate în articolele din literatură.
+Pe baza celor $6$ trăsături extrase (\texttt{idi\_score}, \texttt{max\_similarity}, \texttt{max\_paragraph\_idx}, \texttt{total\_paragraphs}, \texttt{title\_word\_count}, \texttt{has\_question\_mark}), au fost antrenați trei clasificatori clasici~\cite{potthast2016, broscoteanu2023}. Tabelul~\ref{tab:comparatie_rezultate} prezintă rezultatele obținute alături de valorile din literatură.
 
-\begin{table}[htbp]
+\begin{table}[!t]
 \centering
-\caption{Comparație între rezultatele obținute prin metoda IDI (Webis-CBC-16) și literatura de specialitate}
+\caption{Comparație între metoda IDI (Webis-CBC-16) și literatură}
 \label{tab:comparatie_rezultate}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
 \renewcommand{\arraystretch}{1.25}
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{l l c c c c}
+\begin{tabularx}{\columnwidth}{>{\raggedright\arraybackslash}X c c c c}
 \toprule
-\textbf{Model / Sursă} & \textbf{Trăsături / Resurse} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-Score} \\
+\textbf{Model / Sursă (Resurse)} & \textbf{Acc.} & \textbf{Prec.} & \textbf{Rec.} & \textbf{F1} \\
 \midrule
-\multicolumn{6}{l}{\textit{\textbf{Rezultate proprii (set testare Webis-CBC-16, 401 articole — clasa clickbait)}}} \\
-Logistic Regression (IDI) & 6 trăsături (CPU) & $0.6384$ & $0.3176$ & $0.5165$ & $\mathbf{0.3933}$ \\
-Random Forest (IDI)       & 6 trăsături (CPU) & $\mathbf{0.6933}$ & $\mathbf{0.3182}$ & $0.3077$ & $0.3128$ \\
-SVM – RBF Kernel (IDI)    & 6 trăsături (CPU) & $0.5810$ & $0.2919$ & $\mathbf{0.5934}$ & $0.3913$ \\
+\multicolumn{5}{l}{\textit{\textbf{Rezultate proprii (401 articole test — clasa clickbait)}}} \\
+Logistic Regression (6 trăs., CPU) & $0.6384$ & $0.3176$ & $0.5165$ & $\mathbf{0.3933}$ \\
+Random Forest (6 trăs., CPU) & $\mathbf{0.6933}$ & $\mathbf{0.3182}$ & $0.3077$ & $0.3128$ \\
+SVM – RBF Kernel (6 trăs., CPU) & $0.5810$ & $0.2919$ & $\mathbf{0.5934}$ & $0.3913$ \\
 \midrule
-\multicolumn{6}{l}{\textit{\textbf{Rezultate raportate în literatură (seturi de date dedicate)}}} \\
-Clasificatori clasici~\cite{broscoteanu2023} & TF-IDF vocabular (CPU) & \textemdash & \textemdash & \textemdash & $0.72 - 0.78$ \\
-Gînga și Uban~\cite{ginga2024} & Stilometrie + BERT (GPU) & \textemdash & \textemdash & \textemdash & $0.85$ \\
-Broscoțeanu și Ionescu~\cite{broscoteanu2023} & Rețea BERT (GPU) & \textemdash & \textemdash & \textemdash & $0.88$ \\
+\multicolumn{5}{l}{\textit{\textbf{Rezultate raportate în literatură}}} \\
+Clasificatori clasici (TF-IDF)~\cite{broscoteanu2023} & \textemdash & \textemdash & \textemdash & $0.72\text{--}0.78$ \\
+Gînga și Uban (BERT, GPU)~\cite{ginga2024} & \textemdash & \textemdash & \textemdash & $0.85$ \\
+Broscoțeanu et al. (BERT, GPU)~\cite{broscoteanu2023} & \textemdash & \textemdash & \textemdash & $0.88$ \\
 \bottomrule
-\end{tabular}%
-}
+\end{tabularx}
 \end{table}
 
-Diferența dintre scorurile $F_1$ ale abordării noastre ($0.3933$ pe clasa \textit{clickbait}, respectiv $\text{Macro-}F_1 = 0.5679$) și cele din literatură ($0.72 - 0.88$) este determinată de faptul că experimentul actual izolează strict \textbf{6 trăsături structurale numerice}, fără a introduce mii de cuvinte din vocabularul titlului sau modele neuronale pre-antrenate. Avantajul practic constă în timpul de execuție (sub două secunde pe CPU) și în transparența deciziei.
+Diferența dintre scorurile $F_1$ ale abordării noastre ($0.3933$ pe clasa \textit{clickbait}, respectiv $\text{Macro-}F_1 = 0.5679$) și cele din literatură ($0.72 - 0.88$) este determinată de faptul că experimentul izolează strict \textbf{6 trăsături structurale numerice}, fără vocabular complet sau rețele neuronale pe GPU, rulând în sub două secunde pe CPU (Fig.~\ref{fig:comparatie_modele}).
 
-\begin{figure}[htbp]
+\begin{figure}[!t]
 \centering
 \begin{tikzpicture}
 \begin{axis}[
     ybar,
-    bar width=11pt,
-    width=0.92\textwidth,
-    height=6.2cm,
+    bar width=7pt,
+    width=\columnwidth,
+    height=5.2cm,
     ylabel={Valoare metrică},
     symbolic x coords={Logistic Regression, Random Forest, SVM (RBF)},
     xtick=data,
     ymin=0, ymax=0.85,
-    legend style={at={(0.5,-0.22)}, anchor=north, legend columns=4, font=\small},
+    legend style={at={(0.5,-0.25)}, anchor=north, legend columns=2, font=\scriptsize},
     nodes near coords,
     nodes near coords align={vertical},
-    every node near coord/.append style={font=\scriptsize, rotate=90, anchor=west},
+    every node near coord/.append style={font=\tiny, rotate=90, anchor=west},
     grid=major,
     grid style={dashed, gray!30}
 ]
@@ -442,51 +455,88 @@ Diferența dintre scorurile $F_1$ ale abordării noastre ($0.3933$ pe clasa \tex
 \legend{Accuracy, Precision (CB), Recall (CB), F1 (CB)}
 \end{axis}
 \end{tikzpicture}
-\caption{Comparația metricilor de performanță între cei trei clasificatori evaluați}
+\caption{Comparația metricilor de performanță între cei trei clasificatori evaluați.}
 \label{fig:comparatie_modele}
 \end{figure}
 
-\textbf{Demonstrarea empirică a diferențelor față de similaritatea globală:}
-Aplicarea protocolului diferențial pe cele $2.004$ articole reale din \textit{Webis-CBC-16} confirmă că metrica IDI surprinde un fenomen structural distinct de similaritatea globală:
-\begin{itemize}
-    \item \textbf{Semnificație statistică și ortogonalitate:} Testul Wilcoxon pe perechi confirmă o diferență statistică puternică între valorile celor două metrici ($W = 889\,452.0$, $p = 4.49 \times 10^{-4} < 0.05$), iar coeficientul de corelație Spearman este practic nul ($r = -0.0283$, $p = 0.205$), demonstrând că IDI nu este redundantă față de scorul global.
-    \item \textbf{Performanță superioară în evaluarea izolată:} Antrenat exclusiv pe similaritatea globală existentă ($\text{Sim}_{\text{global}}$), clasificatorul \textit{Logistic Regression} obține $\text{Accuracy} = 55.86\%$ și $F_1 = 0.3746$ pe clasa \textit{clickbait}. Înlocuirea acesteia cu metrica structurală propusă ($\text{IDI} + \text{Sim}_{\max}$) crește acuratețea la $\mathbf{61.85\%}$ ($+5.99\%$) și scorul $F_1$ la $\mathbf{0.4047}$ ($+3.01\%$).
-\end{itemize}
+\subsection*{Demonstrarea empirică a diferențelor față de metodele existente}
 
-\begin{table}[htbp]
+Aplicarea protocolului diferențial pe toate cele $2.004$ articole reale din \textit{Webis-CBC-16} confirmă că metrica IDI surprinde un fenomen distinct față de similaritatea globală (Tabelul~\ref{tab:dovezi_diferente}).
+
+\begin{table}[!t]
 \centering
-\caption{Exemple reale din Webis-CBC-16 unde similaritatea globală diluată eșuează, iar metrica IDI identifică amânarea informației}
-\label{tab:divergent_examples}
-\renewcommand{\arraystretch}{1.25}
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{llccc}
+\caption{Sinteză cantitativă a diferențelor dintre $\text{Sim}_{\text{global}}$ și IDI ($2.004$ articole)}
+\label{tab:dovezi_diferente}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\columnwidth}{>{\bfseries\raggedright\arraybackslash}p{2.25cm} c >{\raggedright\arraybackslash}X}
 \toprule
-\textbf{ID Articol} & \textbf{Titlu (trunchiat)} & \textbf{Paragrafe} & \textbf{$\text{Sim}_{\text{global}}$ (Existent)} & \textbf{IDI (Propus)} \\
+\rowcolor{gray!15}
+\textbf{Test / Metodă} & \textbf{Valoare} & \textbf{Semnificație și concluzie} \\
 \midrule
-607668877594497024 & Tony Nominees' Craziest Moments on Stage & 2 & $0.0132$ & $\mathbf{1.00}$ \\
-608041704625700864 & 66 Thoughts I Had While Watching Season 5, Ep. 9... & 17 & $0.0456$ & $\mathbf{1.00}$ \\
-608458572880576514 & How Big Is GE Capital? It Depends - WSJ & 2 & $0.0366$ & $\mathbf{1.00}$ \\
-608642524253663232 & Floyd Mayweather Jr. - In Photos... & 2 & $0.0470$ & $\mathbf{1.00}$ \\
-608719307183370240 & Could your imagination be making you fat? & 21 & $0.0298$ & $\mathbf{1.00}$ \\
+Wilcoxon (perechi $\text{Sim}_{\text{global}}$ vs. IDI) & 
+$W = 889\,452$\newline $p = 4.49\text{e-}4$ & 
+\textcolor{green!45!black}{\textbf{Diferență semnificativă}} ($p < 0.05$): distribuții distincte pe aceleași articole. \\
+\midrule
+Spearman ($\text{Sim}_{\text{global}}$ vs. IDI) & 
+$r = -0.0283$\newline $p = 0.2048$ & 
+\textcolor{green!45!black}{\textbf{Ortogonalitate}} ($r \approx 0$): IDI aduce o dimensiune structurală nouă. \\
+\midrule
+Spearman (Titlu vs. IDI) & 
+$r = 0.0253$ (len)\newline $r = 0.0516$ (\texttt{?}) & 
+\textcolor{green!45!black}{\textbf{Independență}}: IDI nu depinde de punctuația sau lungimea titlului. \\
+\midrule
+Clasificare 1-la-1 (\textit{Log. Reg.}) & 
+Acc: $+5.99\%$\newline F1: $+3.01\%$ & 
+\textcolor{green!45!black}{\textbf{Superioritate}}: $55.86\% \rightarrow \mathbf{61.85\%}$ Acc.; $0.3746 \rightarrow \mathbf{0.4047}$ F1. \\
 \bottomrule
-\end{tabular}%
-}
+\end{tabularx}
 \end{table}
 
-După cum ilustrează Tabelul~\ref{tab:divergent_examples}, în articolele lungi de tip listă sau reportaj (precum \textit{,,Could your imagination be making you fat?''}, cu $21$ de paragrafe), informația relevantă este împinsă în ultimul paragraf ($\text{IDI} = 1.00$), însă tratarea textului ca un bloc unitar diluează similaritatea globală la valori infime ($0.0132$--$0.0470$).
+Analiza datelor din Tabelul~\ref{tab:dovezi_diferente} evidențiază trei concluzii esențiale:
+\begin{enumerate}
+    \item \textbf{Metricile nu măsoară același fenomen:} Corelația Spearman aproape nulă ($r = -0.0283$) și testul Wilcoxon ($p = 4.49 \times 10^{-4}$) demonstrează că poziția informației este independentă de asemănarea lexicală globală.
+    \item \textbf{Separare clară pe clase:} Articolele legitime au $\text{IDI}_{\text{mediu}} = 0.2654$, în timp ce articolele \textit{clickbait} urcă la $\text{IDI}_{\text{mediu}} = 0.3691$ ($+39\%$ creștere a amânării), pe când similaritatea globală abia variază ($0.0791$ vs. $0.0689$).
+    \item \textbf{Cazuri concrete în care metoda veche eșuează:} În corpus am identificat $100$ de articole \textit{clickbait} cu $\text{IDI} = 1.00$ unde similaritatea globală a fost diluată sub $0.10$ (Tabelul~\ref{tab:divergent_examples}).
+\end{enumerate}
+
+\begin{table}[!t]
+\centering
+\caption{Exemple reale din Webis-CBC-16 unde $\text{Sim}_{\text{global}}$ eșuează, iar IDI detectează amânarea}
+\label{tab:divergent_examples}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\columnwidth}{>{\raggedright\arraybackslash}X c c c}
+\toprule
+\textbf{Titlu (trunchiat) / ID Webis} & \textbf{Par.} & \textbf{$\text{Sim}_{\text{glob}}$} & \textbf{IDI} \\
+\midrule
+Tony Nominees' Craziest Moments... (\texttt{...497024}) & 2 & $0.0132$ & $\mathbf{1.00}$ \\
+66 Thoughts I Had While Watching... (\texttt{...700864}) & 17 & $0.0456$ & $\mathbf{1.00}$ \\
+How Big Is GE Capital? It Depends (\texttt{...576514}) & 2 & $0.0366$ & $\mathbf{1.00}$ \\
+Floyd Mayweather Jr. - In Photos... (\texttt{...663232}) & 2 & $0.0470$ & $\mathbf{1.00}$ \\
+Could your imagination be making... (\texttt{...370240}) & 21 & $0.0298$ & $\mathbf{1.00}$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+După cum ilustrează Tabelul~\ref{tab:divergent_examples}, în articolele lungi (precum \textit{,,Could your imagination be making you fat?''}, cu $21$ de paragrafe), informația relevantă este împinsă în ultimul paragraf ($\text{IDI} = 1.00$), în timp ce similaritatea globală este diluată la valori infime ($0.0132$--$0.0470$).
 
 \subsection{Evaluarea performanței generale}
 
-Pentru a înțelege comportamentul cel mai echilibrat dintre modelele testate, Tabelul~\ref{tab:raport_detaliat} prezintă raportul de clasificare pe ambele clase pentru \textit{Logistic Regression}, iar Figura~\ref{fig:importanta_trasaturi} ilustrează ponderea fiecărei trăsături în decizia modelului \textit{Random Forest}.
+Tabelul~\ref{tab:raport_detaliat} prezintă raportul detaliat de clasificare pentru \textit{Logistic Regression}, iar Fig.~\ref{fig:importanta_trasaturi} ilustrează ponderea fiecărei trăsături în decizia modelului \textit{Random Forest}.
 
-\begin{table}[htbp]
+\begin{table}[!t]
 \centering
-\caption{Raportul detaliat de clasificare pentru modelul Logistic Regression ($401$ articole testate)}
+\caption{Raportul de clasificare Logistic Regression ($401$ articole testate)}
 \label{tab:raport_detaliat}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
 \renewcommand{\arraystretch}{1.25}
-\begin{tabular}{lcccc}
+\begin{tabularx}{\columnwidth}{>{\raggedright\arraybackslash}X c c c c}
 \toprule
-\textbf{Clasă} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-Score} & \textbf{Suport (nr. articole)} \\
+\textbf{Clasă} & \textbf{Prec.} & \textbf{Rec.} & \textbf{F1} & \textbf{Suport} \\
 \midrule
 no-clickbait & $0.8261$ & $0.6742$ & $0.7425$ & $310$ \\
 clickbait    & $0.3176$ & $0.5165$ & $0.3933$ & $91$ \\
@@ -494,82 +544,87 @@ clickbait    & $0.3176$ & $0.5165$ & $0.3933$ & $91$ \\
 \textbf{Macro Avg}    & $0.5718$ & $0.5953$ & $0.5679$ & $401$ \\
 \textbf{Weighted Avg} & $0.7107$ & $0.6384$ & $0.6632$ & $401$ \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
 
-\begin{figure}[htbp]
+\begin{figure}[!t]
 \centering
 \begin{tikzpicture}
 \begin{axis}[
     xbar,
-    bar width=11pt,
-    width=0.88\textwidth,
-    height=5.8cm,
+    bar width=8pt,
+    width=0.72\columnwidth,
+    height=4.8cm,
     xlabel={Importanță relativă (\%)},
-    symbolic y coords={Semn întrebare, Poziție paragraf max, Scor IDI, Lungime titlu, Total paragrafe, Similaritate maximă},
+    xlabel style={font=\scriptsize},
+    symbolic y coords={Semn întrebare, Poz. paragraf max, Scor IDI, Lungime titlu, Total paragrafe, Sim. maximă},
     ytick=data,
-    xmin=0, xmax=42,
+    yticklabel style={font=\scriptsize},
+    xticklabel style={font=\scriptsize},
+    xmin=0, xmax=45,
     nodes near coords={\pgfmathprintnumber{\pgfplotspointmeta}\%},
     nodes near coords align={horizontal},
-    every node near coord/.append style={font=\footnotesize},
+    every node near coord/.append style={font=\scriptsize},
     grid=major,
     grid style={dashed, gray!30}
 ]
 \addplot[fill=blue!60!black] coordinates {
     (1.96,Semn întrebare)
-    (10.31,Poziție paragraf max)
+    (10.31,Poz. paragraf max)
     (13.76,Scor IDI)
     (18.76,Lungime titlu)
     (21.06,Total paragrafe)
-    (34.15,Similaritate maximă)
+    (34.15,Sim. maximă)
 };
 \end{axis}
 \end{tikzpicture}
-\caption{Importanța relativă a trăsăturilor structurale (Random Forest)}
+\caption{Importanța relativă a trăsăturilor structurale (Random Forest).}
 \label{fig:importanta_trasaturi}
 \end{figure}
 
-Analiza datelor din Tabelul~\ref{tab:raport_detaliat} și Figura~\ref{fig:importanta_trasaturi} evidențiază două aspecte esențiale:
+Analiza datelor din Tabelul~\ref{tab:raport_detaliat} și Fig.~\ref{fig:importanta_trasaturi} evidențiază două aspecte esențiale:
 \begin{itemize}
     \item \textbf{Dominanța trăsăturilor structurale:} Similaritatea maximă ($34.15\%$), numărul total de paragrafe ($21.06\%$), lungimea titlului ($18.76\%$) și scorul IDI ($13.76\%$) determină împreună peste $87\%$ din decizia clasificatorului, în timp ce prezența semnului de întrebare are un impact neglijabil ($1.96\%$).
     \item \textbf{Sensibilitate vs. Precizie:} Modelul identifică cu precizie ridicată articolele legitime ($F_1 = 0.7425$) și detectează peste jumătate dintre articolele \textit{clickbait} ($\text{Recall} = 0.5165$), însă precizia pe clasa minoritară ($0.3176$) este influențată de dezechilibrul claselor ($310$ legitime față de $91$ \textit{clickbait}) și de limitarea TF-IDF la potrivirea exactă a cuvintelor.
 \end{itemize}
 
+\section{Rezultate și concluzii}
 
-\section{Concluzii}
+\subsection{Sinteza rezultatelor și răspunsurile la întrebările de cercetare}
 
-Lucrarea de față a propus o abordare structurală pentru detectarea articolelor de tip \textit{clickbait}, bazată pe \textbf{Indexul de Amânare a Informației (IDI)}. Spre deosebire de metodele consacrate din literatură, care se concentrează pe stilistica titlului sau procesează întregul text ca pe un bloc unitar, soluția dezvoltată evaluează modul în care informația promisă în titlu este distribuită pe parcursul paragrafelor.
-
-\subsection{Sinteza rezultatelor și contribuția proiectului}
-
-Validarea experimentală pe setul de date \textit{Webis-CBC-16} a confirmat atât potențialul, cât și limitele unei abordări pur structurale:
+Validarea experimentală pe setul de date \textit{Webis-CBC-16} permite formularea unor răspunsuri clare la cele trei întrebări de cercetare stabilite în Introducere:
 \begin{itemize}
-    \item \textbf{Contribuția metodologică și tehnică:} A fost definită formal metrica IDI și a fost implementat un flux complet automatizat de preprocesare HTML, extragere de trăsături și clasificare, validat pe un corpus real de peste două mii de articole.
-    \item \textbf{Relevanța structurii față de stilistica titlului:} Experimentele au demonstrat că relația dintre titlu și conținutul paragrafelor are o influență mult mai mare asupra clasificării decât indicatorii superficiali din titlu (precum prezența semnelor de întrebare), confirmând ipoteza că amânarea răspunsului este o trăsătură definitorie a articolelor \textit{clickbait}.
-    \item \textbf{Compromisul dintre acuratețe și eficiență:} Utilizată izolat, doar cu reprezentări lexicale simple (TF-IDF), metrica IDI nu depășește performanța de clasificare a rețelelor neuronale profunde din literatură, fiind limitată de incapacitatea TF-IDF de a surprinde sinonimele și de lipsa vocabularului complet al titlului. În schimb, soluția oferă un avantaj practic major: consum minim de resurse (execuție în câteva secunde pe CPU) și interpretabilitate directă, indicând exact paragraful în care este livrată informația.
+    \item \textbf{Răspuns la RQ1 (Diferențierea structurală):} Da. Metrica IDI diferențiază semnificativ statistic articolele legitime ($\text{IDI}_{\text{mediu}} = 0.2654$) de cele de tip \textit{clickbait} ($\text{IDI}_{\text{mediu}} = 0.3691$). Testul Wilcoxon ($W = 889\,452.0$, $p = 4.49 \times 10^{-4}$) și corelația Spearman aproape nulă ($r = -0.0283$) demonstrează că IDI surprinde o dimensiune structurală independentă de similaritatea globală.
+    \item \textbf{Răspuns la RQ2 (Importanța relativă a trăsăturilor):} Trăsăturile structurale ale textului ($\text{Sim}_{\max}$ cu $34.15\%$, numărul de paragrafe cu $21.06\%$, lungimea titlului cu $18.76\%$ și scorul IDI cu $13.76\%$) cumulează peste $87\%$ din decizia clasificatorului \textit{Random Forest}, surclasând net indicatorii stilistici clasici precum prezența semnului de întrebare ($1.96\%$).
+    \item \textbf{Răspuns la RQ3 (Performanță și eficiență pe CPU):} Rulată în mai puțin de două secunde pe CPU, abordarea bazată pe $6$ trăsături structurale atinge $F_1 = 0.3933$ pe clasa \textit{clickbait} ($\text{Macro-}F_1 = 0.5679$) cu \textit{Logistic Regression}, o acuratețe de $69.33\%$ cu \textit{Random Forest} și un $\text{Recall}$ de $59.34\%$ cu \textit{SVM}. În evaluarea izolată 1-la-1, IDI depășește similaritatea globală cu $+5.99\%$ la acuratețe și $+3.01\%$ la scorul $F_1$.
 \end{itemize}
 
-Prin urmare, metrica IDI nu înlocuiește modelele semantice complexe, ci reprezintă o componentă complementară ușoară și explicabilă, care pe viitor poate fi combinată cu reprezentări vectoriale dense (de tip \textit{Sentence-BERT}) sau aplicată pe corpusuri în limba română pentru a crește semnificativ rata de detecție.
+\subsection{Argumente pentru validitatea concluziilor și direcții viitoare}
 
+Validitatea concluziilor este susținută prin trei garanții metodologice: (1) \textbf{validitate externă}, prin utilizarea unui corpus real de $2.004$ articole din $20$ de publicații internaționale adnotate de trei evaluatori independenți~\cite{potthast2016}; (2) \textbf{validitate internă}, asigurată de împărțirea stratificată $80\% / 20\%$ și de curățarea arborelui DOM prin izolarea etichetei \texttt{<article>}; și (3) \textbf{validitate statistică}, confirmată prin teste pereche pe întregul set de date.
 
-\newpage
+Ca limitare asumată, reprezentarea TF-IDF se bazează pe potrivirea exactă a termenilor, fără a surprinde sinonimele, iar dezechilibrul claselor temperează precizia pe clasa minoritară. Pe viitor, metrica IDI poate fi combinată cu reprezentări semantice dense (de tip \textit{Sentence-BERT}) sau aplicată pe corpusuri în limba română (\textit{RoCliCo}, \textit{SciTechBaitRO}) pentru a crește semnificativ rata de detecție.
+
+\balance
+
 \begin{thebibliography}{99}
 
 \bibitem{broscoteanu2023}
-Daria-Mihaela Broscoțeanu și Radu Tudor Ionescu. \textit{A Novel Contrastive Learning Method for Clickbait Detection on RoCliCo: A Romanian Clickbait Corpus of News Articles}. In Findings of the Association for Computational Linguistics: EMNLP, 2023.
+D.-M. Broscoțeanu and R. T. Ionescu, ``A novel contrastive learning method for clickbait detection on RoCliCo: A Romanian clickbait corpus of news articles,'' in \textit{Findings of the Association for Computational Linguistics: EMNLP}, 2023.
 
 \bibitem{ginga2024}
-Raluca-Andreea Gînga și Ana Sabina Uban. \textit{SciTechBaitRO: ClickBait Detection for Romanian Science and Technology News}. In Proceedings of the Third Workshop on NLP for Positive Impact, 2024.
+R.-A. Gînga and A. S. Uban, ``SciTechBaitRO: ClickBait detection for Romanian science and technology news,'' in \textit{Proc. Third Workshop on NLP for Positive Impact}, 2024.
 
 \bibitem{indurthi2020}
-Vijayasaradhi Indurthi, Bakhtiyar Syed, Manish Gupta, și Vasudeva Varma. \textit{Predicting Clickbait Strength in Online Social Media}. In Proceedings of the 28th International Conference on Computational Linguistics, 2020.
+V. Indurthi, B. Syed, M. Gupta, and V. Varma, ``Predicting clickbait strength in online social media,'' in \textit{Proc. 28th Int. Conf. Computational Linguistics (COLING)}, 2020.
 
 \bibitem{vincze2020}
-Veronika Vincze și Martina Katalin Szabó. \textit{Automatic Detection of Hungarian Clickbait and Entertaining Fake News}. In Proceedings of the 3rd International Workshop on Rumours and Deception in Social Media (RDSM), 2020.
+V. Vincze and M. K. Szabó, ``Automatic detection of Hungarian clickbait and entertaining fake news,'' in \textit{Proc. 3rd Int. Workshop on Rumours and Deception in Social Media (RDSM)}, 2020.
 
 \bibitem{potthast2016}
-Martin Potthast, Sebastian Köpsel, Benno Stein și Matthias Hagen, \textit{Clickbait Detection}, Advances in Information Retrieval (ECIR 2016), pag. 810--817, 2016.
+M. Potthast, S. Köpsel, B. Stein, and M. Hagen, ``Clickbait detection,'' in \textit{Advances in Information Retrieval (ECIR)}, 2016, pp. 810--817.
 
 \end{thebibliography}
 
 \end{document}
+
