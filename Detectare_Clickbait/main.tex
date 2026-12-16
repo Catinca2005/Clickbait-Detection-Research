@@ -250,7 +250,7 @@ Pentru a valida practic ipoteza înainte de antrenarea pe întregul corpus, a fo
 
 \subsection{Implementarea algoritmului și mediul de lucru}
 
-Prototipul experimental a fost implementat în limbajul \textbf{Python} (\texttt{experiment\_idi.py}), integrând bibliotecile \textbf{BeautifulSoup4 (\texttt{bs4})} pentru parsarea DOM, \textbf{Scikit-learn} (\texttt{TfidfVectorizer} cu \texttt{stop\_words='english'} și \texttt{cosine\_similarity}), respectiv \textbf{Pandas} și \textbf{NumPy}. Pentru a elimina zgomotul din subsolul paginilor web (meniuri, reclame, recomandări), extragerea a fost izolată în interiorul etichetei semantice \texttt{<article>} și filtrată la paragrafe \texttt{<p>} cu peste 50 de caractere (Listingul~\ref{lst:experiment_idi}).
+Prototipul experimental a fost implementat în limbajul \textbf{Python} (\texttt{experiment\_idi.py}), integrând bibliotecile \textbf{BeautifulSoup4 (\texttt{bs4})} pentru parsarea DOM, \textbf{Scikit-learn} (\texttt{TfidfVectorizer} cu \texttt{stop\_words='english'} și \texttt{cosine\_similarity}), respectiv \textbf{Pandas} și \textbf{NumPy}. Pentru a elimina zgomotul din subsolul paginilor web (meniuri, reclame, recomandări), extragerea a fost izolată în interiorul etichetei semantice \texttt{<article>} și filtrată la paragrafe \texttt{<p>} cu peste 50 de caractere (Listingul 1).
 
 \vspace{6pt}
 \noindent\textbf{Listing 1.} \textit{Calculul scorului IDI (\texttt{experiment\_idi.py})}
@@ -357,11 +357,7 @@ if __name__ == "__main__":
 
 \subsection{Efectuarea experimentelor pe un set restrâns}
 
-Experimentul preliminar a fost rulat pe primele 5 articole valide din setul \textit{Webis-CBC-16} care au îndeplinit criteriul de lungime minimă (cel put, in două paragrafe relevante după
-filtrarea HTML). Pentru fiecare articol au fost înregistrate: eticheta de referint,ă stabilită
-de evaluatorii umani (clickbait sau no-clickbait), scorul IDI normalizat pe intervalul
-[0, 1], valoarea similarității cosinus maxime și poziția relativă a paragrafului în
-care a fost detectată informația. Rezultatele obținute sunt sintetizate în Tabelul~\ref{tab:rezultate_preliminare}.
+Experimentul preliminar a fost rulat pe primele 5 articole valide din setul \textit{Webis-CBC-16} care au îndeplinit criteriul de lungime minimă (cel puțin două paragrafe relevante după filtrarea HTML). Pentru fiecare articol au fost înregistrate: eticheta de referință stabilită de evaluatorii umani (\texttt{clickbait} sau \texttt{no-clickbait}), scorul IDI normalizat pe intervalul $[0, 1]$, valoarea similarității cosinus maxime și poziția relativă a paragrafului în care a fost detectată informația. Rezultatele obținute sunt sintetizate în Tabelul~\ref{tab:rezultate_preliminare}.
 
 \begin{table}[!htb]
 \centering
@@ -459,11 +455,78 @@ Diferența dintre scorurile $F_1$ ale abordării noastre ($0.3933$ pe clasa \tex
 \label{fig:comparatie_modele}
 \end{figure}
 
-\subsection*{Demonstrarea empirică a diferențelor față de metodele existente}
+\subsection{Demonstrarea empirică a diferențelor față de metodele existente}
 
-Aplicarea protocolului diferențial pe toate cele $2.004$ articole reale din \textit{Webis-CBC-16} confirmă că metrica IDI surprinde un fenomen distinct față de similaritatea globală (Tabelul~\ref{tab:dovezi_diferente}).
+Pentru a demonstra riguros că metrica IDI nu reprezintă o simplă reformulare a indicatorilor existenți în literatură, ci surprinde o dimensiune structurală distinctă, am aplicat un protocol statistic și experimental bazat pe trei instrumente de analiză:
 
-\begin{table}[!t]
+\begin{itemize}
+    \item \textbf{Coeficientul de corelație Spearman ($r_s$):} Este un indicator statistic care verifică dacă între două variabile există o legătură de creștere sau descreștere comună, bazându-se pe ordinea (rangul) valorilor observate:
+\begin{equation}
+r_s = 1 - \frac{6 \sum_{k=1}^{N} d_k^2}{N(N^2 - 1)}
+\end{equation}
+    unde $d_k$ reprezintă diferența dintre rangurile celor două variabile pentru articolul $k$, iar $N$ este numărul total de articole ($N = 2.004$). Valorile apropiate de $0$ ($r_s \approx 0$) indică lipsa unei relații monotone (ortogonalitate între metrici).
+    
+    \item \textbf{Testul statistic Wilcoxon pentru eșantioane pereche (\textit{Wilcoxon Signed-Rank Test}):} Este un test neparametric utilizat pentru a verifica dacă două măsurători realizate pe aceleași instanțe (în cazul nostru, $\text{Sim}_{\text{global}}$ și $\text{IDI}$ calculate pe fiecare dintre cele $2.004$ articole) provin din aceeași distribuție. Testul ordonează diferențele absolute $|x_k - y_k|$ și calculează statistica $W$ (suma rangurilor diferențelor semnate). O valoare $p < 0.05$ respinge ipoteza nulă și confirmă o diferență statistică semnificativă între comportamentul celor două metrici.
+    
+    \item \textbf{Corelația dintre metrica existentă ($\text{Sim}_{\text{global}}$) și metrica propusă ($\text{IDI}$):} Analiza compară scorul obținut prin concatenarea întregului articol într-un singur bloc textual ($\text{Sim}_{\text{global}}$, sensibil la diluarea lexicală) cu poziția normalizată a paragrafului cel mai relevant ($\text{IDI}$). Dacă cele două metrici ar măsura același fenomen, ele ar prezenta o corelație puternică ($|r_s| > 0.5$) și o putere predictivă similară atunci când sunt utilizate izolat într-un clasificator.
+\end{itemize}
+
+Aplicarea protocolului diferențial pe toate cele $2.004$ articole reale din \textit{Webis-CBC-16} confirmă că metrica IDI surprinde un fenomen distinct față de similaritatea globală. Implementarea experimentală a comparației este structurată în trei etape: calculul metricii globale din literatură (Listingul~2), calculul metricii structurale IDI (Listingul~3) și evaluarea statistică și predictivă pe întregul corpus (Listingul~4).
+
+\vspace{6pt}
+\noindent\textbf{Listing 2.} \textit{Metoda existentă în literatură (\texttt{compute\_existing\_metric})}
+\vspace{2pt}
+\begin{lstlisting}
+def compute_existing_metric(title, paragraphs):
+    # uneste toate paragrafele intr-un singur bloc, ignorand structura
+    full_article_text = " ".join(paragraphs)
+    vectorizer = TfidfVectorizer(stop_words='english')
+    tfidf_matrix = vectorizer.fit_transform([title, full_article_text])
+    # returneaza un singur scor global intre titlu si tot articolul
+    global_similarity = cosine_similarity(tfidf_matrix[0:1], tfidf_matrix[1:2])[0][0]
+    return float(global_similarity)
+\end{lstlisting}
+
+\vspace{4pt}
+\noindent\textbf{Listing 3.} \textit{Metoda propusă pe paragrafe (\texttt{compute\_my\_idi\_metric})}
+\vspace{2pt}
+\begin{lstlisting}
+def compute_my_idi_metric(title, paragraphs):
+    # analizeaza articolul paragraf cu paragraf pentru a vedea UNDE apare raspunsul
+    texts = [title] + paragraphs
+    vectorizer = TfidfVectorizer(stop_words='english')
+    tfidf_matrix = vectorizer.fit_transform(texts)
+    # calculeaza similaritatea titlului cu FIECARE paragraf in parte
+    paragraph_similarities = cosine_similarity(tfidf_matrix[0:1], tfidf_matrix[1:])[0]
+    best_paragraph_idx = int(np.argmax(paragraph_similarities))
+    # normalizeaza pozitia intre 0 (primul paragraf) si 1 (ultimul paragraf)
+    idi_score = best_paragraph_idx / (len(paragraphs) - 1)
+    return float(idi_score), float(paragraph_similarities[best_paragraph_idx])
+\end{lstlisting}
+
+\vspace{4pt}
+\noindent\textbf{Listing 4.} \textit{Testele statistice și evaluarea comparativă 1-la-1}
+\vspace{2pt}
+\begin{lstlisting}
+# DOVADA 1 & 2: Testul Wilcoxon si Corelatia Spearman
+stat, p_wilcoxon = wilcoxon(df['existing_global_sim'], df['my_idi_score'])
+corr, p_corr = spearmanr(df['existing_global_sim'], df['my_idi_score'])
+
+# DOVADA 3: Exemple reale unde metoda existenta esueaza (diluare < 0.08) si IDI = 1.0
+examples = df[(df['label'] == 1) & (df['my_idi_score'] == 1.0) & (df['existing_global_sim'] < 0.08)]
+
+# DOVADA 4: Clasificare izolata 1-la-1 (Global Sim vs. IDI + Max Sim)
+for name, cols in [("Metoda Existenta", ['existing_global_sim']),
+                   ("Metoda IDI", ['my_idi_score', 'max_paragraph_sim'])]:
+    X_train, X_test, y_train, y_test = train_test_split(df[cols], y, test_size=0.2, random_state=42, stratify=y)
+    clf = LogisticRegression(class_weight='balanced', random_state=42).fit(X_train, y_train)
+    y_pred = clf.predict(X_test)
+\end{lstlisting}
+\FloatBarrier
+
+Rezultatele cantitative obținute în urma rulării acestor teste pe întregul set de date sunt sintetizate în Tabelul~\ref{tab:dovezi_diferente}, iar cazurile concrete divergente sunt prezentate în Tabelul~\ref{tab:divergent_examples}.
+
+\begin{table}[!htb]
 \centering
 \caption{Sinteză cantitativă a diferențelor dintre $\text{Sim}_{\text{global}}$ și IDI ($2.004$ articole)}
 \label{tab:dovezi_diferente}
@@ -494,14 +557,7 @@ Acc: $+5.99\%$\newline F1: $+3.01\%$ &
 \end{tabularx}
 \end{table}
 
-Analiza datelor din Tabelul~\ref{tab:dovezi_diferente} evidențiază trei concluzii esențiale:
-\begin{enumerate}
-    \item \textbf{Metricile nu măsoară același fenomen:} Corelația Spearman aproape nulă ($r = -0.0283$) și testul Wilcoxon ($p = 4.49 \times 10^{-4}$) demonstrează că poziția informației este independentă de asemănarea lexicală globală.
-    \item \textbf{Separare clară pe clase:} Articolele legitime au $\text{IDI}_{\text{mediu}} = 0.2654$, în timp ce articolele \textit{clickbait} urcă la $\text{IDI}_{\text{mediu}} = 0.3691$ ($+39\%$ creștere a amânării), pe când similaritatea globală abia variază ($0.0791$ vs. $0.0689$).
-    \item \textbf{Cazuri concrete în care metoda veche eșuează:} În corpus am identificat $100$ de articole \textit{clickbait} cu $\text{IDI} = 1.00$ unde similaritatea globală a fost diluată sub $0.10$ (Tabelul~\ref{tab:divergent_examples}).
-\end{enumerate}
-
-\begin{table}[!t]
+\begin{table}[!htb]
 \centering
 \caption{Exemple reale din Webis-CBC-16 unde $\text{Sim}_{\text{global}}$ eșuează, iar IDI detectează amânarea}
 \label{tab:divergent_examples}
@@ -521,7 +577,12 @@ Could your imagination be making... (\texttt{...370240}) & 21 & $0.0298$ & $\mat
 \end{tabularx}
 \end{table}
 
-După cum ilustrează Tabelul~\ref{tab:divergent_examples}, în articolele lungi (precum \textit{,,Could your imagination be making you fat?''}, cu $21$ de paragrafe), informația relevantă este împinsă în ultimul paragraf ($\text{IDI} = 1.00$), în timp ce similaritatea globală este diluată la valori infime ($0.0132$--$0.0470$).
+Analiza datelor din Tabelul~\ref{tab:dovezi_diferente} și Tabelul~\ref{tab:divergent_examples} evidențiază trei concluzii esențiale:
+\begin{enumerate}
+    \item \textbf{Metricile nu măsoară același fenomen:} Corelația Spearman aproape nulă ($r = -0.0283$, $p = 0.2048$) și testul Wilcoxon ($W = 889\,452.0$, $p = 4.49 \times 10^{-4}$) demonstrează matematic că poziția informației în articol este o dimensiune independentă de asemănarea lexicală globală.
+    \item \textbf{Separare clară pe clase:} La nivel de corpus, articolele legitime au o valoare medie $\text{IDI} = 0.2654$ (răspunsul apare în primul sfert al textului), în timp ce articolele \textit{clickbait} urcă la $\text{IDI} = 0.3691$ ($+39\%$ creștere relativă a amânării), pe când similaritatea globală abia variază între clase ($0.0791$ vs. $0.0689$).
+    \item \textbf{Cazuri concrete în care metoda veche eșuează:} În corpus am identificat $100$ de articole \textit{clickbait} reale în care răspunsul a fost împins până în ultimul paragraf ($\text{IDI} = 1.00$), dar unde similaritatea globală a fost diluată sub $0.10$. După cum ilustrează Tabelul~\ref{tab:divergent_examples}, în articolele lungi de tip listă sau reportaj (precum \textit{,,Could your imagination be making you fat?''}, cu $21$ de paragrafe), informația relevantă este împinsă în ultimul paragraf ($\text{IDI} = 1.00$), în timp ce tratarea textului ca un bloc unitar diluează similaritatea globală la valori infime ($0.0132$--$0.0470$).
+\end{enumerate}
 
 \subsection{Evaluarea performanței generale}
 
